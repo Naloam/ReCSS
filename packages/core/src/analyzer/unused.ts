@@ -11,8 +11,11 @@ function isSafelisted(className: string, safelist: SafelistPattern[]): boolean {
       return true;
     }
 
-    if (rule instanceof RegExp && rule.test(className)) {
-      return true;
+    if (rule instanceof RegExp) {
+      // Global and sticky patterns retain lastIndex across calls. Each class
+      // must start at zero without changing the caller's pattern.
+      const matcher = rule.global || rule.sticky ? new RegExp(rule) : rule;
+      if (matcher.test(className)) return true;
     }
   }
 
