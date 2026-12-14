@@ -65,6 +65,28 @@ function createCssResult(): CssParseResult {
 }
 
 describe("analyzeUnused", () => {
+  it.each(["g", "y"])(
+    "matches every class independently with the %s flag",
+    (flag) => {
+      const css: CssParseResult = new Map([
+        ["keep-first", []],
+        ["keep-second", []],
+        ["ghost", []],
+      ]);
+      const rule = new RegExp("^keep-", flag);
+
+      for (const lastIndex of [0, 2]) {
+        rule.lastIndex = lastIndex;
+        const result = analyzeUnused(css, new Set(), new Set(), [rule]);
+
+        expect(result.skipped).toEqual(["keep-first", "keep-second"]);
+        expect(result.unused.map((item) => item.name)).toEqual(["ghost"]);
+        expect(result.stats.safelistedClasses).toBe(2);
+        expect(rule.lastIndex).toBe(lastIndex);
+      }
+    },
+  );
+
   it("should classify unused classes while honoring used, uncertain and safelist rules", () => {
     const result = analyzeUnused(
       createCssResult(),
